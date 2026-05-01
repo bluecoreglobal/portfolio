@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Srinivas Battu | Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --tag-bg: rgba(79,142,247,0.12);
+    --tag-color: #7eb8ff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* Grid noise texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--accent2); top: -200px; left: -200px; }
+  .orb2 { width: 500px; height: 500px; background: var(--accent); bottom: -150px; right: -150px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* MAIN WRAPPER */
+  main { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 6rem 2.5rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .hero-inner { max-width: 700px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--tag-bg);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--tag-color);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-desc {
+    font-size: 1.1rem; color: var(--muted);
+    max-width: 560px; line-height: 1.75;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.2s; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: var(--surface); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section { padding: 6rem 2.5rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 600; letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+  }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 5rem;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 2.2rem; font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  /* SKILLS */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .skill-card:hover { border-color: rgba(79,142,247,0.3); transform: translateY(-2px); }
+  .skill-card-title {
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--accent); margin-bottom: 1rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    border: 1px solid rgba(79,142,247,0.18);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  /* EXPERIENCE */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 8px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .exp-item {
+    padding-left: 2rem;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+  .exp-item::before {
+    content: '';
+    position: absolute; left: -5px; top: 8px;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.2);
+  }
+  .exp-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .exp-role { font-size: 1.05rem; font-weight: 600; }
+  .exp-date {
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: var(--accent); background: var(--tag-bg);
+    border: 1px solid rgba(79,142,247,0.2);
+    padding: 4px 12px; border-radius: 100px;
+    white-space: nowrap;
+  }
+  .exp-company { font-size: 13px; color: var(--muted); margin-bottom: 1rem; }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .exp-bullets li {
+    font-size: 14px; color: var(--muted); line-height: 1.65;
+    padding-left: 1rem; position: relative;
+  }
+  .exp-bullets li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent); font-size: 12px;
+  }
+  .exp-stack {
+    margin-top: 1rem;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .stack-tag {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px; font-family: 'DM Mono', monospace;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .project-card:hover { border-color: rgba(79,142,247,0.35); transform: translateY(-3px); }
+  .project-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .project-title { font-size: 1rem; font-weight: 600; }
+  .project-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .project-metrics {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+  .metric-pill {
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    color: #4ade80;
+    background: rgba(74,222,128,0.1);
+    border: 1px solid rgba(74,222,128,0.2);
+    padding: 4px 10px; border-radius: 100px;
+  }
+
+  /* CERTIFICATIONS */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .cert-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    transition: border-color 0.2s;
+  }
+  .cert-card:hover { border-color: rgba(79,142,247,0.3); }
+  .cert-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--tag-bg); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .cert-name { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .cert-issuer { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* CONTACT */
+  .contact-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(79,142,247,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-box h2 { font-size: 2rem; font-weight: 600; margin-bottom: 1rem; }
+  .contact-box p { color: var(--muted); margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">sb.dev</span>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<div class="hero" id="about">
+  <div class="hero-inner">
+    <div class="hero-badge">Available for new opportunities</div>
+    <h1>Srinivas<br /><span>Battu</span></h1>
+    <p class="hero-desc">
+      AWS Data Engineer with 5+ years building scalable data platforms, ETL/ELT pipelines,
+      and real-time streaming solutions. Turning raw data into business value at enterprise scale.
+    </p>
+    <div class="hero-ctas">
+      <a href="mailto:Srinivasbattu399@gmail.com" class="btn btn-primary">Get in Touch</a>
+      <a href="#experience" class="btn btn-ghost">View Experience</a>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2TB+</div>
+      <div class="stat-label">Daily Data Processed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">40%</div>
+      <div class="stat-label">Query Time Reduced</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100+</div>
+      <div class="stat-label">Stakeholders Served</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">50%</div>
+      <div class="stat-label">MTTR Reduced</div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section-label">Technical Skills</div>
+  <h2 class="section-title">What I work with</h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-card-title">Languages</div>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">SQL</span>
+        <span class="tag">PySpark</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Data Processing & Streaming</div>
+      <div class="tags">
+        <span class="tag">Apache Spark</span>
+        <span class="tag">Apache Kafka</span>
+        <span class="tag">Spark Streaming</span>
+        <span class="tag">AWS Glue</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Cloud Platforms</div>
+      <div class="tags">
+        <span class="tag">AWS S3</span>
+        <span class="tag">Redshift</span>
+        <span class="tag">Athena</span>
+        <span class="tag">Lambda</span>
+        <span class="tag">CloudWatch</span>
+        <span class="tag">IAM</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Data Warehousing</div>
+      <div class="tags">
+        <span class="tag">Amazon Redshift</span>
+        <span class="tag">Snowflake</span>
+        <span class="tag">S3 Data Lake</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Orchestration & ETL</div>
+      <div class="tags">
+        <span class="tag">Apache Airflow</span>
+        <span class="tag">AWS Glue Workflows</span>
+        <span class="tag">Incremental Loads</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">DevOps & Monitoring</div>
+      <div class="tags">
+        <span class="tag">Docker</span>
+        <span class="tag">Jenkins</span>
+        <span class="tag">GitHub Actions</span>
+        <span class="tag">CI/CD</span>
+        <span class="tag">Git</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">Data Quality & Governance</div>
+      <div class="tags">
+        <span class="tag">Great Expectations</span>
+        <span class="tag">Schema Validation</span>
+        <span class="tag">Data Profiling</span>
+        <span class="tag">IAM Policies</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-title">BI & Analytics</div>
+      <div class="tags">
+        <span class="tag">Tableau</span>
+        <span class="tag">Dimensional Modeling</span>
+        <span class="tag">Star Schema</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Work History</div>
+  <h2 class="section-title">Experience</h2>
+  <div class="timeline">
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div class="exp-role">AWS Data Engineer</div>
+        <div class="exp-date">Jan 2023 – Present</div>
+      </div>
+      <div class="exp-company">Lowe's · Charlotte, NC</div>
+      <ul class="exp-bullets">
+        <li>Designed and built ETL pipelines using AWS Glue and PySpark processing 2TB+ of daily retail data into a layered S3 data lake and Redshift, enabling real-time inventory and sales analytics.</li>
+        <li>Built near real-time ingestion framework with Apache Kafka reducing data latency from hours to minutes for 10+ downstream consumers.</li>
+        <li>Optimized Spark execution plans and SQL queries, cutting job execution time by 40% and reducing AWS compute costs by 20%.</li>
+        <li>Configured CloudWatch dashboards and alerts, reducing mean time to resolution (MTTR) by 50% across all critical pipelines.</li>
+        <li>Delivered curated Redshift datasets powering 15+ Tableau dashboards consumed by 100+ business stakeholders.</li>
+      </ul>
+      <div class="exp-stack">
+        <span class="stack-tag">PySpark</span>
+        <span class="stack-tag">AWS Glue</span>
+        <span class="stack-tag">Kafka</span>
+        <span class="stack-tag">Redshift</span>
+        <span class="stack-tag">Airflow</span>
+        <span class="stack-tag">CloudWatch</span>
+        <span class="stack-tag">S3</span>
+        <span class="stack-tag">Athena</span>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-header">
+        <div class="exp-role">Data Engineer</div>
+        <div class="exp-date">Feb 2020 – Jan 2022</div>
+      </div>
+      <div class="exp-company">Nucleus Software · Hyderabad, India</div>
+      <ul class="exp-bullets">
+        <li>Built 10+ production ETL pipelines extracting financial data from 8+ source systems into a centralized data warehouse supporting 5+ business teams.</li>
+        <li>Developed reusable PySpark transformation workflows, reducing data preparation time by 25%.</li>
+        <li>Automated 15+ workflows with Airflow DAGs, eliminating 15+ hours of manual effort per week.</li>
+        <li>Maintained 95%+ pipeline uptime using CloudWatch monitoring and custom alerting.</li>
+      </ul>
+      <div class="exp-stack">
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">PySpark</span>
+        <span class="stack-tag">AWS Glue</span>
+        <span class="stack-tag">Redshift</span>
+        <span class="stack-tag">Snowflake</span>
+        <span class="stack-tag">Airflow</span>
+        <span class="stack-tag">CloudWatch</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Work Showcase</div>
+  <h2 class="section-title">Projects</h2>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-icon">⚡</div>
+      <div class="project-title">Real-Time Retail Streaming Platform</div>
+      <div class="project-desc">Built a near real-time ingestion pipeline using Apache Kafka and PySpark on AWS, streaming retail transaction events into a layered S3 data lake and Redshift.</div>
+      <div class="project-metrics">
+        <span class="metric-pill">↓ latency from hrs → 5min</span>
+        <span class="metric-pill">↑ 95%+ uptime</span>
+        <span class="metric-pill">↓ 35% query costs</span>
+      </div>
+      <div class="tags">
+        <span class="tag">Kafka</span>
+        <span class="tag">PySpark</span>
+        <span class="tag">S3</span>
+        <span class="tag">Redshift</span>
+        <span class="tag">Airflow</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🏗️</div>
+      <div class="project-title">Cloud Data Warehouse Optimization</div>
+      <div class="project-desc">Automated ETL pipelines consolidating financial datasets from 8+ source systems into Redshift and Snowflake with incremental load patterns and watermark strategies.</div>
+      <div class="project-metrics">
+        <span class="metric-pill">↓ 30% pipeline failures</span>
+        <span class="metric-pill">↓ 15hr/week manual effort</span>
+      </div>
+      <div class="tags">
+        <span class="tag">AWS Glue</span>
+        <span class="tag">Snowflake</span>
+        <span class="tag">Redshift</span>
+        <span class="tag">Airflow</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-icon">🛡️</div>
+      <div class="project-title">Enterprise Data Governance Framework</div>
+      <div class="project-desc">Built an automated data governance layer using AWS Glue Data Catalog, Great Expectations, and IAM policies enforcing schema validation and data profiling across all layers.</div>
+      <div class="project-metrics">
+        <span class="metric-pill">↓ 35% data quality incidents</span>
+        <span class="metric-pill">100+ stakeholders</span>
+      </div>
+      <div class="tags">
+        <span class="tag">Great Expectations</span>
+        <span class="tag">Glue Catalog</span>
+        <span class="tag">IAM</span>
+        <span class="tag">CI/CD</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section>
+  <div class="section-label">Credentials</div>
+  <h2 class="section-title">Certifications</h2>
+  <div class="certs-grid">
+    <div class="cert-card">
+      <div class="cert-icon">☁️</div>
+      <div>
+        <div class="cert-name">AWS Certified Cloud Practitioner</div>
+        <div class="cert-issuer">Amazon Web Services</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">💻</div>
+      <div>
+        <div class="cert-name">SQL (Advanced)</div>
+        <div class="cert-issuer">HackerRank</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">📊</div>
+      <div>
+        <div class="cert-name">Data Engineering Foundations</div>
+        <div class="cert-issuer">LinkedIn Learning</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🐍</div>
+      <div>
+        <div class="cert-name">Python for Data Engineering</div>
+        <div class="cert-issuer">Coursera</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-box">
+    <div class="section-label" style="text-align:center; margin-bottom:1rem;">Get In Touch</div>
+    <h2>Let's work together</h2>
+    <p>I'm currently open to new Data Engineer roles. Whether you have a question or just want to say hi, my inbox is open.</p>
+    <div class="contact-links">
+      <a href="mailto:Srinivasbattu399@gmail.com" class="btn btn-primary">✉ Send Email</a>
+      <a href="https://linkedin.com" target="_blank" class="btn btn-ghost">LinkedIn</a>
+      <a href="https://github.com" target="_blank" class="btn btn-ghost">GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Designed & Built by Srinivas Battu · 2025</p>
+</footer>
+
+</body>
+</html>
